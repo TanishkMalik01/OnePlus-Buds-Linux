@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=OneMinus + Buds
+GenericName=Earbuds Control Studio
+Comment=Linux Bluetooth RFCOMM studio & PipeWire per-app ear splitter
+Exec=__EXEC_PATH__
+Icon=__ICON_PATH__
+Terminal=false
+Categories=AudioVideo;Audio;Mixer;
+StartupNotify=true
+StartupWMClass=oneminus-buds
+Keywords=Bluetooth;Earbuds;Headphones;OnePlus;Nord;Buds;ANC;Equalizer;PipeWire;Audio;

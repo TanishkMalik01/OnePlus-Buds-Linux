@@ -1,0 +1,50 @@
+"""OPOv1 Bluetooth RFCOMM protocol wire framing, codec, and models."""
+
+from .codec import OpoCodec
+from .models import (
+    AncModeOption,
+    AncPacketInfo,
+    AncPacketKind,
+    BassWaveState,
+    BatteryCell,
+    BatteryState,
+    BudsSnapshot,
+    CustomEqPreset,
+    DeviceProfile,
+    EqBand,
+    EqPresetOption,
+    FeatureMeta,
+    GestureActionMeta,
+    GestureBinding,
+    GestureRowMeta,
+    PacketLogEntry,
+    PairedDeviceInfo,
+    WearState,
+)
+from .wire import DecodedFrame, OpoMessage, OpoPacketFramer, OpoWire
+
+__all__ = [
+    "AncModeOption",
+    "AncPacketInfo",
+    "AncPacketKind",
+    "BassWaveState",
+    "BatteryCell",
+    "BatteryState",
+    "BudsSnapshot",
+    "CustomEqPreset",
+    "DecodedFrame",
+    "DeviceProfile",
+    "EqBand",
+    "EqPresetOption",
+    "FeatureMeta",
+    "GestureActionMeta",
+    "GestureBinding",
+    "GestureRowMeta",
+    "OpoCodec",
+    "OpoMessage",
+    "OpoPacketFramer",
+    "OpoWire",
+    "PacketLogEntry",
+    "PairedDeviceInfo",
+    "WearState",
+]

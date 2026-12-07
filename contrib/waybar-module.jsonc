@@ -1,0 +1,11 @@
+// Add to ~/.config/waybar/config.jsonc (requires `oneminus-buds --headless` or desktop app running)
+{
+  "custom/oneminus-buds": {
+    "exec": "oneminus-buds status --waybar",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "oneminus-buds",
+    "on-click-right": "oneminus-buds anc transparency",
+    "on-click-middle": "oneminus-buds anc deep"
+  }
+}

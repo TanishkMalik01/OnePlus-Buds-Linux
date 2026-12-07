@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oneminus-buds-linux"
+version = "1.2.1"
+description = "Clean-room open-source Linux Bluetooth RFCOMM control studio & 3D workspace for OPOv1 wireless earbuds"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+  { name = "OneMinus + Buds Linux Contributors" }
+]
+keywords = ["bluetooth", "rfcomm", "bluez", "pipewire", "earbuds", "anc", "equalizer", "threejs"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: X11 Applications :: Qt",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Sound/Audio",
+  "Topic :: Utilities"
+]
+dependencies = [
+  "aiohttp>=3.9",
+  "dbus-fast>=2.0"
+]
+
+[project.optional-dependencies]
+desktop = [
+  "PyQt6>=6.6",
+  "PyQt6-WebEngine>=6.6"
+]
+dev = [
+  "pytest>=8.0"
+]
+
+[project.scripts]
+oneminus-buds = "oneminus_buds.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["oneminus_buds*"]
+
+[tool.setuptools.package-data]
+oneminus_buds = [
+  "web/*",
+  "web/assets/*",
+  "web/vendor/three/*",
+  "web/vendor/three/addons/*/*"
+]

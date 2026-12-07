@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OneMinus + Buds</title>
+  <link rel="stylesheet" href="/styles.css?v=2.1.0" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js",
+        "three/addons/": "/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Multi-layer tactile archival paper substrate -->
+  <div class="paper-laid" aria-hidden="true"></div>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="folio-shell">
+    <!-- Top Masthead & Physical Cardstock Index Tabs -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="identity-block">
+          <div class="stamp-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75">
+              <rect x="4" y="4.5" width="7.5" height="15" rx="3.75"/>
+              <rect x="16.5" y="4.5" width="7.5" height="15" rx="3.75"/>
+              <path d="M7.75 19.5V23.5M20.25 19.5V23.5" stroke-linecap="round"/>
+              <circle cx="7.75" cy="9.5" r="1.25" fill="currentColor"/>
+              <circle cx="20.25" cy="9.5" r="1.25" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="title-line">
+              <h1 id="deviceNameHeading">OneMinus + Buds</h1>
+              <span class="spec-tag mono" id="modelBadge">OPOv1</span>
+            </div>
+            <div class="status-line">
+              <span class="led-dot" id="connDot"></span>
+              <span id="connectionSubtitle">Searching for earbuds...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="masthead-actions">
+          <button class="paper-btn" id="btnFindBuds" title="Ring earbuds to locate them">
+            <span class="btn-indicator" id="findDot"></span>
+            <span id="findLabel">Find Buds</span>
+          </button>
+          <button class="paper-btn" id="btnRefresh" title="Refresh hardware state (R)">
+            <svg class="btn-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6"/>
+              <polyline points="13.5 2.5 13.5 5.5 10.5 5.5"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+          <button class="paper-btn" id="btnConnectToggle">Disconnect</button>
+          <button class="paper-btn" id="btnColorMode" title="Switch Rag Paper / Dark Ink">
+            <svg class="btn-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5"/>
+              <path d="M8 2.5A5.5 5.5 0 0 0 8 13.5Z" fill="currentColor"/>
+            </svg>
+            <span id="colorModeLabel">Dark Ink</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="index-tabs" aria-label="Sections">
+        <button class="index-tab active" data-tab="overview">
+          <span class="tab-num mono">01</span>
+          <span>Buds &amp; Noise</span>
+        </button>
+        <button class="index-tab" data-tab="equalizer">
+          <span class="tab-num mono">02</span>
+          <span>Equalizer</span>
+        </button>
+        <button class="index-tab" data-tab="controls">
+          <span class="tab-num mono">03</span>
+          <span>Touch &amp; Device</span>
+        </button>
+        <button class="index-tab" data-tab="splitter">
+          <span class="tab-num mono">04</span>
+          <span>Ear Splitter</span>
+          <span class="tab-count mono hidden" id="splitterActiveBadge">0</span>
+        </button>
+        <button class="index-tab tab-right" data-tab="advanced">
+          <span class="tab-num mono">05</span>
+          <span>Diagnostics</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Alert Strip -->
+    <div id="alertBanner" class="alert-strip hidden" role="status">
+      <span id="alertText"></span>
+      <button class="icon-close" id="btnDismissAlert" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Main Sheet Content -->
+    <main class="sheet-body">
+      <!-- 01: Buds & Noise -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="spread-grid">
+          <!-- Left Sheet: 3D Specimen + Graduated Battery Gauges -->
+          <div class="spread-col">
+            <div class="cardboard specimen-card">
+              <div class="card-bar">
+                <span class="index-label mono">SPECIMEN · 360° · ORBIT / DBL-CLICK</span>
+                <span class="stamp-pill mono" id="stageStateBadge">STANDBY</span>
+              </div>
+
+              <div class="stage-frame" id="motionViewport">
+                <div class="stage-corners" aria-hidden="true"></div>
+                <canvas id="buds3dCanvas" class="buds-3d-canvas"></canvas>
+                <div class="finish-swatches" aria-label="Earbuds finish">
+                  <button class="swatch-btn active" data-colorway="starry_black" title="Starry Black" style="--sw:#1e2330"></button>
+                  <button class="swatch-btn" data-colorway="soft_jade" title="Soft Jade" style="--sw:#8ea89c"></button>
+                  <button class="swatch-btn" data-colorway="moonlight" title="Moonlight Pearl" style="--sw:#e7e3d8"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Precision Notched Analog Battery Meters -->
+            <div class="meters-row">
+              <div class="meter-card">
+                <div class="meter-head">
+                  <span class="meter-title">LEFT BUD</span>
+                  <span id="chgLeft" class="chg-stamp hidden">CHG</span>
+                </div>
+                <div class="meter-readout mono" id="batLeft">--%</div>
+                <div class="meter-scale">
+                  <div class="meter-track"><div class="meter-fill" id="barLeft"></div></div>
+                  <div class="meter-ticks"><span>0</span><span>50</span><span>100</span></div>
+                </div>
+                <div class="meter-foot" id="wearLeft">Unknown</div>
+              </div>
+
+              <div class="meter-card">
+                <div class="meter-head">
+                  <span class="meter-title">RIGHT BUD</span>
+                  <span id="chgRight" class="chg-stamp hidden">CHG</span>
+                </div>
+                <div class="meter-readout mono" id="batRight">--%</div>
+                <div class="meter-scale">
+                  <div class="meter-track"><div class="meter-fill" id="barRight"></div></div>
+                  <div class="meter-ticks"><span>0</span><span>50</span><span>100</span></div>
+                </div>
+                <div class="meter-foot" id="wearRight">Unknown</div>
+              </div>
+
+              <div class="meter-card">
+                <div class="meter-head">
+                  <span class="meter-title">CASE</span>
+                  <span id="chgCase" class="chg-stamp hidden">CHG</span>
+                </div>
+                <div class="meter-readout mono" id="batCase">--%</div>
+                <div class="meter-scale">
+                  <div class="meter-track"><div class="meter-fill case-fill" id="barCase"></div></div>
+                  <div class="meter-ticks"><span>0</span><span>50</span><span>100</span></div>
+                </div>
+                <div class="meter-foot" id="wearCase">Lid closed</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sheet: Mechanical Noise Deck + Rotary Sound Control -->
+          <div class="spread-col">
+            <div class="cardboard">
+              <div class="card-bar">
+                <div>
+                  <span class="index-label mono">01 / ACOUSTIC ISOLATION</span>
+                  <h2>Noise Control</h2>
+                </div>
+                <span class="stamp-pill mono" id="ancCurrentBadge">--</span>
+              </div>
+
+              <!-- Recessed Mechanical Push-Keys -->
+              <div class="rocker-housing" id="ancTopBar">
+                <button class="mech-key" data-anc="anc_deep">
+                  <span class="key-led"></span>
+                  <svg class="key-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M10 3L4.5 5.5v4.2c0 3.7 2.4 6.5 5.5 7.5 3.1-1 5.5-3.8 5.5-7.5V5.5L10 3z"/>
+                    <path d="M7.5 9.8h5"/>
+                  </svg>
+                  <span class="key-label">Noise Cancel</span>
+                </button>
+                <button class="mech-key" data-anc="off">
+                  <span class="key-led"></span>
+                  <svg class="key-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10" cy="10" r="5.5"/>
+                    <path d="M6.5 13.5l7-7"/>
+                  </svg>
+                  <span class="key-label">Off</span>
+                </button>
+                <button class="mech-key" data-anc="transparency">
+                  <span class="key-led"></span>
+                  <svg class="key-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="8" cy="10" r="2.2"/>
+                    <path d="M12.2 6.8a4.6 4.6 0 0 1 0 6.4"/>
+                    <path d="M14.8 4.4a8 8 0 0 1 0 11.2"/>
+                  </svg>
+                  <span class="key-label">Transparency</span>
+                </button>
+              </div>
+
+              <div class="sub-block">
+                <div class="micro-head mono">CANCELLATION STRENGTH</div>
+                <div class="detent-bar" id="ancDepthPills">
+                  <button class="detent-btn" data-anc="anc_smart">Auto</button>
+                  <button class="detent-btn" data-anc="anc_deep">Deep</button>
+                  <button class="detent-btn" data-anc="anc_medium">Moderate</button>
+                  <button class="detent-btn" data-anc="anc_light">Mild</button>
+                </div>
+              </div>
+
+              <div class="sub-block rule-top">
+                <div class="micro-head mono">TOUCH &amp; HOLD CYCLES BETWEEN</div>
+                <div class="check-row" id="holdCycleChecks">
+                  <label class="paper-check"><input type="checkbox" value="anc"/><span>Noise Cancel</span></label>
+                  <label class="paper-check"><input type="checkbox" value="transparency"/><span>Transparency</span></label>
+                  <label class="paper-check"><input type="checkbox" value="off"/><span>Off</span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sound Profile + Rotary BassWave Knob -->
+            <div class="cardboard">
+              <div class="card-bar">
+                <div>
+                  <span class="index-label mono">02 / TONE &amp; RESPONSE</span>
+                  <h2>Sound &amp; Quick Switches</h2>
+                </div>
+                <button class="ink-link" data-jump-tab="equalizer">Open 6-Band EQ &rarr;</button>
+              </div>
+
+              <div class="tone-deck">
+                <div class="tone-left">
+                  <div class="micro-head mono">PRESET PROFILE</div>
+                  <div class="detent-bar" id="quickEqPills">
+                    <button class="detent-btn" data-eq-id="3">Balanced</button>
+                    <button class="detent-btn" data-eq-id="4">Vocals</button>
+                    <button class="detent-btn" data-eq-id="5">Bass</button>
+                  </div>
+
+                  <div class="dip-switches rule-top">
+                    <label class="dip-row">
+                      <span>Game Mode (Low Latency)</span>
+                      <span class="slide-switch"><input type="checkbox" id="quickGameToggle"/><span class="slide-track"></span></span>
+                    </label>
+                    <label class="dip-row">
+                      <span>Dual Device Connection</span>
+                      <span class="slide-switch"><input type="checkbox" id="quickDualToggle"/><span class="slide-track"></span></span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Interactive Knurled Rotary Dial for BassWave -->
+                <div class="rotary-widget" id="quickBassKnobWrap">
+                  <div class="micro-head mono">BASSWAVE</div>
+                  <div class="knob-stage" id="quickBassKnob" tabindex="0" role="slider" aria-label="BassWave intensity" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0">
+                    <svg viewBox="0 0 112 112" class="knob-svg">
+                      <g id="quickKnobTicks"></g>
+                      <text x="15" y="104" class="knob-scale-txt mono">-10</text>
+                      <text x="56" y="6" text-anchor="middle" class="knob-scale-txt mono">0</text>
+                      <text x="97" y="104" text-anchor="end" class="knob-scale-txt mono">+10</text>
+                      <circle cx="56" cy="56" r="33" class="knob-well"/>
+                      <g id="quickKnobRotor">
+                        <circle cx="56" cy="56" r="28" class="knob-cap"/>
+                        <circle cx="56" cy="56" r="24" class="knob-knurl"/>
+                        <circle cx="56" cy="56" r="21" class="knob-inner"/>
+                        <line x1="56" y1="31" x2="56" y2="43" class="knob-needle"/>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="knob-controls">
+                    <button class="step-btn mono" id="quickBassMinus" aria-label="Decrease BassWave">&minus;</button>
+                    <span class="knob-val mono" id="quickBassVal">0</span>
+                    <button class="step-btn mono" id="quickBassPlus" aria-label="Increase BassWave">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02: Equalizer -->
+      <section class="tab-panel" id="tab-equalizer">
+        <div class="eq-header-grid">
+          <div class="cardboard">
+            <div class="card-bar">
+              <div>
+                <span class="index-label mono">BUILT-IN CURVES</span>
+                <h2>Sound Presets</h2>
+              </div>
+            </div>
+            <div class="detent-bar" id="builtInEqPills">
+              <button class="detent-btn" data-eq-id="3">Balanced</button>
+              <button class="detent-btn" data-eq-id="4">Clear Vocals</button>
+              <button class="detent-btn" data-eq-id="5">Bass</button>
+            </div>
+          </div>
+
+          <div class="cardboard">
+            <div class="card-bar">
+              <div>
+                <span class="index-label mono">LOW-END ENHANCEMENT</span>
+                <h2>BassWave</h2>
+              </div>
+              <div class="inline-row">
+                <span class="knob-val mono" id="bassWaveVal">0</span>
+                <label class="slide-switch" title="Enable BassWave">
+                  <input type="checkbox" id="toggleBassWaveOn" />
+                  <span class="slide-track"></span>
+                </label>
+              </div>
+            </div>
+            <div class="calibrated-range">
+              <span class="mono">-10</span>
+              <input type="range" id="bassWaveSlider" class="paper-range" min="-10" max="10" step="1" value="0" />
+              <span class="mono">+10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cardboard mt-16">
+          <div class="eq-workbench">
+            <div class="eq-slots-col">
+              <div class="card-bar">
+                <div>
+                  <span class="index-label mono">EARBUD MEMORY <span id="customEqCount">(0/3)</span></span>
+                  <h3>Saved Slots</h3>
+                </div>
+                <button class="paper-btn btn-sm" id="btnNewCustomEq">+ New</button>
+              </div>
+              <div id="hardwareCustomEqList" class="tape-slot-list"></div>
+
+              <div class="sub-block rule-top mt-12">
+                <div class="micro-head mono">REFERENCE CURVES</div>
+                <div id="studioCurvesList" class="curve-pills"></div>
+              </div>
+            </div>
+
+            <div class="eq-graph-col">
+              <div class="eq-toolbar">
+                <input type="text" id="eqEditName" class="paper-input" maxlength="20" placeholder="Preset name" value="Custom" />
+                <div class="inline-row">
+                  <button class="paper-btn btn-sm" id="btnResetEqFlat">Flatten</button>
+                  <button class="paper-btn primary btn-sm" id="btnApplyCustomEq">Save &amp; Apply</button>
+                  <button class="paper-btn danger btn-sm hidden" id="btnDeleteCustomEq">Delete</button>
+                </div>
+              </div>
+
+              <!-- Millimeter Graph Paper SVG Curve -->
+              <div class="graph-paper-frame">
+                <svg id="eqCurveSvg" class="eq-curve" viewBox="0 0 540 140" preserveAspectRatio="none"></svg>
+              </div>
+
+              <!-- Custom Console Faders -->
+              <div class="console-faders" id="eqSlidersGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03: Touch & Device -->
+      <section class="tab-panel" id="tab-controls">
+        <div class="cardboard schematic-banner">
+          <div class="schematic-copy">
+            <span class="index-label mono">03 / GESTURE MAP</span>
+            <h2>Touch Controls</h2>
+            <p class="muted-copy">Assign tap and hold gestures independently for each earbud stem.</p>
+          </div>
+          <svg class="earbud-schematic" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+            <!-- Left Bud Line Art -->
+            <g stroke="currentColor" stroke-width="1.4">
+              <ellipse cx="66" cy="34" rx="18" ry="15"/>
+              <path d="M58 47v28a5 5 0 0 0 10 0V48"/>
+              <path d="M84 30h12a4 4 0 0 1 0 8H84"/>
+              <line x1="63" y1="53" x2="63" y2="69" stroke="#C83A22" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <text x="20" y="38" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10">L</text>
+            <line x1="66" y1="61" x2="105" y2="61" stroke="currentColor" stroke-dasharray="2 2" stroke-opacity="0.5"/>
+            <text x="110" y="64" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="9">TOUCH STRIP</text>
+
+            <!-- Right Bud Line Art -->
+            <g stroke="currentColor" stroke-width="1.4">
+              <ellipse cx="254" cy="34" rx="18" ry="15"/>
+              <path d="M252 48v27a5 5 0 0 0 10 0V47"/>
+              <path d="M236 30h-12a4 4 0 0 0 0 8h12"/>
+              <line x1="257" y1="53" x2="257" y2="69" stroke="#C83A22" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <text x="292" y="38" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10">R</text>
+          </svg>
+        </div>
+
+        <div class="two-col mt-16">
+          <div class="cardboard">
+            <div class="card-bar"><h3>Left Earbud</h3><span class="index-label mono">DEV 01</span></div>
+            <div id="gesturesLeft" class="gesture-rows"></div>
+          </div>
+          <div class="cardboard">
+            <div class="card-bar"><h3>Right Earbud</h3><span class="index-label mono">DEV 02</span></div>
+            <div id="gesturesRight" class="gesture-rows"></div>
+          </div>
+        </div>
+
+        <div class="two-col mt-16">
+          <div class="cardboard">
+            <div class="card-bar">
+              <div>
+                <span class="index-label mono">HARDWARE SWITCHES</span>
+                <h3>Earbud Behavior</h3>
+              </div>
+            </div>
+            <div id="featureSwitchesList" class="dip-switches"></div>
+
+            <div class="fit-strip rule-top">
+              <div>
+                <div class="row-title">Earbud Seal Fit Test</div>
+                <div class="row-desc" id="fitTestStatus">Checks acoustic seal while wearing both buds</div>
+              </div>
+              <button class="paper-btn btn-sm" id="btnFitTest">Run Fit Test</button>
+            </div>
+          </div>
+
+          <div class="cardboard">
+            <div class="card-bar">
+              <div>
+                <span class="index-label mono">PAIRED HOSTS</span>
+                <h3>Stored Devices</h3>
+              </div>
+              <span class="row-desc mono" id="dualHint">Stored in earbuds</span>
+            </div>
+            <div id="pairedDevicesList" class="ledger-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04: Ear Splitter -->
+      <section class="tab-panel" id="tab-splitter">
+        <div class="cardboard">
+          <div class="card-bar">
+            <div>
+              <span class="index-label mono">04 / PIPEWIRE PANNING MATRIX</span>
+              <h2>Per-App Ear Splitter</h2>
+              <p class="muted-copy">Route separate Linux apps to Left, Right, or Both on <strong id="audioEndpointBadge">Default Output</strong>.</p>
+            </div>
+            <div class="inline-row">
+              <button class="paper-btn btn-sm" id="btnRefreshAudio">Refresh Apps</button>
+              <button class="paper-btn primary btn-sm" id="btnResetAudioSplit">Reset All Stereo</button>
+            </div>
+          </div>
+
+          <div class="patchbay-lanes">
+            <div class="patch-lane">
+              <div class="lane-head mono"><span class="lane-pip left"></span>LEFT EAR (L)</div>
+              <div class="lane-chips" id="earLeftApps"><span class="row-desc">None</span></div>
+            </div>
+            <div class="patch-lane">
+              <div class="lane-head mono"><span class="lane-pip both"></span>CENTER STEREO (L+R)</div>
+              <div class="lane-chips" id="earBothApps"><span class="row-desc">Scanning...</span></div>
+            </div>
+            <div class="patch-lane">
+              <div class="lane-head mono"><span class="lane-pip right"></span>RIGHT EAR (R)</div>
+              <div class="lane-chips" id="earRightApps"><span class="row-desc">None</span></div>
+            </div>
+          </div>
+
+          <div id="audioSessionsList" class="channel-strips mt-12"></div>
+
+          <div class="manual-note rule-top">
+            Play two streams independently (e.g., Firefox in <strong>Left</strong> and Spotify, mpv, or <code>scrcpy</code> phone audio in <strong>Right</strong>). Active ear routes remain pinned across new tracks until reset.
+          </div>
+        </div>
+      </section>
+
+      <!-- 05: Diagnostics -->
+      <section class="tab-panel" id="tab-advanced">
+        <div class="two-col">
+          <div class="cardboard">
+            <div class="card-bar">
+              <div>
+                <span class="index-label mono">BLUEZ TARGET</span>
+                <h3>Paired Device Selection</h3>
+              </div>
+            </div>
+            <div class="inline-row">
+              <select id="btDeviceSelect" class="paper-input flex-1"></select>
+              <button class="paper-btn primary btn-sm" id="btnSwitchTarget">Connect</button>
+            </div>
+            <div class="spec-ledger mt-12">
+              <div class="spec-row"><span class="mono">MAC</span><code id="hwMac">--</code></div>
+              <div class="spec-row"><span class="mono">PRODUCT ID</span><code id="devPid">--</code></div>
+              <div class="spec-row"><span class="mono">FIRMWARE</span><code id="hwFw">--</code></div>
+              <div class="spec-row"><span class="mono">RFCOMM</span><code id="devRfcomm">--</code></div>
+              <div class="spec-row"><span class="mono">CAPABILITIES</span><code id="devBitmap">--</code></div>
+              <div class="spec-row"><span class="mono">RAW WEAR L/R/C</span><code id="devRawWear">--</code></div>
+            </div>
+          </div>
+
+          <div class="cardboard">
+            <div class="card-bar">
+              <div>
+                <span class="index-label mono">3D POSE CHECK</span>
+                <h3>Hardware Stage Preview</h3>
+              </div>
+            </div>
+            <p class="muted-copy">Inspect lid and bud kinematics, or keep Live Sync enabled to follow physical sensors.</p>
+            <div class="curve-pills" id="stageTriggers">
+              <button class="detent-btn active" data-stage-mode="live">Live Sync</button>
+              <button class="detent-btn" data-stage-mode="open_case">Open Case</button>
+              <button class="detent-btn" data-stage-mode="left_out">Left Out</button>
+              <button class="detent-btn" data-stage-mode="right_out">Right Out</button>
+              <button class="detent-btn" data-stage-mode="in_ear">Both Out</button>
+              <button class="detent-btn" data-stage-mode="close_case">Close Case</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cardboard mt-16">
+          <div class="card-bar">
+            <div>
+              <span class="index-label mono">OPOv1 WIRE LOG · 0x03xx OTA BLOCKED</span>
+              <h3>Protocol Inspector</h3>
+            </div>
+            <div class="inline-row">
+              <label class="paper-check"><input type="checkbox" id="chkPauseLog" /><span>Pause</span></label>
+              <button class="paper-btn btn-sm" id="btnClearLog">Clear</button>
+            </div>
+          </div>
+
+          <div class="curve-pills">
+            <button class="paper-btn btn-sm mono" data-raw-cmd="0100" data-raw-pay="">0100 Bitmap</button>
+            <button class="paper-btn btn-sm mono" data-raw-cmd="0103" data-raw-pay="">0103 PID</button>
+            <button class="paper-btn btn-sm mono" data-raw-cmd="0105" data-raw-pay="">0105 FW</button>
+            <button class="paper-btn btn-sm mono" data-raw-cmd="0106" data-raw-pay="">0106 Battery</button>
+            <button class="paper-btn btn-sm mono" data-raw-cmd="0109" data-raw-pay="">0109 Wear</button>
+            <button class="paper-btn btn-sm mono" data-raw-cmd="010C" data-raw-pay="01 01">010C ANC</button>
+            <button class="paper-btn btn-sm mono" data-raw-cmd="0108" data-raw-pay="">0108 Keys</button>
+            <button class="paper-btn btn-sm mono" data-raw-cmd="0112" data-raw-pay="">0112 Hosts</button>
+          </div>
+
+          <form id="rawSendForm" class="inline-row">
+            <input type="text" id="rawCmdInput" class="paper-input mono w-120" placeholder="Cmd (0106)" maxlength="6" />
+            <input type="text" id="rawPayloadInput" class="paper-input mono flex-1" placeholder="Optional hex payload (e.g. 01 01)" />
+            <button type="submit" class="paper-btn primary btn-sm">Send Frame</button>
+          </form>
+
+          <div id="packetLogStream" class="packet-log mono"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script type="module" src="/app.js?v=2.1.1"></script>
+</body>
+</html>
