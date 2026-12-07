@@ -2,7 +2,9 @@
 
 An independent, clean-room **MIT open-source** Linux desktop control studio, PipeWire per-app ear splitter, CLI, and Three.js 3D workspace for OPOv1 Bluetooth Classic RFCOMM wireless earbuds — tune ANC, 6-band custom EQ, BassWave, touch gestures, multi-host connections, and live per-bud telemetry directly from Linux without needing your phone.
 
-Linux native port & enhancement of [`XYRDO/oneminus-buds`](https://github.com/XYRDO/oneminus-buds).
+- **Interactive 3D Web Demo (GitHub Pages):** [tanishkmalik01.github.io/OnePlus-Buds-Linux](https://tanishkmalik01.github.io/OnePlus-Buds-Linux/)
+- **Upstream Inspiration:** Linux native port & enhancement of [`XYRDO/oneminus-buds`](https://github.com/XYRDO/oneminus-buds)
+- **Legal & Compliance Notice:** See [LEGAL.md](LEGAL.md)
 
 ---
 
@@ -52,6 +54,7 @@ Linux native port & enhancement of [`XYRDO/oneminus-buds`](https://github.com/XY
 | `oneminus_buds/server.py` | Loopback-only (`127.0.0.1`) `aiohttp` HTTP + WebSocket API & Waybar endpoint |
 | `oneminus_buds/desktop/tray_app.py` | Single-instance Unix socket guard, PyQt6-WebEngine studio window, SNI tray, and browser fallback |
 | `oneminus_buds/web/` | Tactile hardware console UI + Three.js 3D studio |
+| `docs/` | Serverless GitHub Pages 3D demo (`./` relative paths + simulated OPOv1/PipeWire engine) |
 
 ---
 
