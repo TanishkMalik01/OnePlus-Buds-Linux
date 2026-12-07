@@ -30,7 +30,7 @@ class BudsSessionService:
     """Async session controller for OPOv1 earbuds over Linux BlueZ RFCOMM."""
 
     def __init__(self) -> None:
-        self._state = BudsSnapshot(status_text="Waiting for earbuds to connect over Linux Bluetooth (BlueZ)")
+        self._state = BudsSnapshot(status_text="Waiting for earbuds (BlueZ standby)")
         self._packet_log: list[PacketLogEntry] = []
         self._tx_lock = asyncio.Lock()
         self._connect_wake = asyncio.Event()
@@ -155,7 +155,7 @@ class BudsSessionService:
             self._update_state(
                 connected=False,
                 connecting=False,
-                status_text="Waiting for earbuds to connect over Linux Bluetooth (BlueZ)",
+                status_text="Waiting for earbuds (BlueZ standby)",
             )
             return
 

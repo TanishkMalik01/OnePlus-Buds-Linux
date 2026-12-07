@@ -259,7 +259,7 @@ def _run_qt_desktop(preferred_port: int, tray_only: bool) -> int:
     from PyQt6.QtWebEngineWidgets import QWebEngineView
     from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QSystemTrayIcon
 
-    DEFAULT_ZOOM = 1.15
+    DEFAULT_ZOOM = 1.12
 
     class _Signals(QObject):
         state_updated = pyqtSignal(dict)
