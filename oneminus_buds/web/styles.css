@@ -53,7 +53,7 @@ html[data-color-mode="dark"] {
 
 * { box-sizing: border-box; }
 
-html, body {
+html {
   margin: 0;
   min-height: 100%;
   background-color: var(--paper-base);
@@ -62,6 +62,15 @@ html, body {
   font-size: 16px;
   line-height: 1.44;
   -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 1360px) {
+  html { font-size: 17px; }
 }
 
 /* Subtle horizontal laid paper watermarking + soft perimeter sheet vignette */
@@ -123,10 +132,9 @@ code {
 /* Folio Shell */
 .folio-shell {
   width: 100%;
-  max-width: 1520px;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 16px 22px 20px;
+  max-width: 1480px;
+  margin: auto;
+  padding: 20px 26px;
   position: relative;
   z-index: 1;
   display: flex;
@@ -297,7 +305,10 @@ code {
 }
 .icon-close { background: none; border: none; color: inherit; font-size: 1.25rem; }
 
-.sheet-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.sheet-body { display: flex; flex-direction: column; min-height: 0; }
+@media (min-height: 840px) {
+  .sheet-body { min-height: 640px; }
+}
 .tab-panel { display: none; }
 .tab-panel.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
@@ -306,14 +317,14 @@ code {
   background: var(--paper-card);
   border: 1px solid var(--rule-strong);
   border-radius: 8px;
-  padding: 16px 18px;
+  padding: 17px 20px;
   box-shadow:
     inset 0 1px 0 var(--highlight),
     0 1.5px 0 var(--bezel-shadow),
     0 5px 14px rgba(34, 27, 17, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 14px;
 }
 .card-bar {
   display: flex;
@@ -363,18 +374,20 @@ code {
 
 /* Overview Two-Column Sheet */
 .spread-grid {
+  flex: 1;
   display: grid;
-  grid-template-columns: 1.03fr 0.97fr;
+  grid-template-columns: 1.04fr 0.96fr;
   gap: 16px;
   align-items: stretch;
 }
-.spread-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.spread-col { display: flex; flex-direction: column; gap: 15px; min-height: 0; }
+.spread-col:last-child > .cardboard:last-child { flex: 1; }
 
-.specimen-card { flex: 1; padding: 14px 15px; gap: 10px; }
+.specimen-card { flex: 1; padding: 15px 16px; gap: 11px; }
 .stage-frame {
   position: relative;
   flex: 1;
-  min-height: 365px;
+  min-height: 390px;
   border-radius: 6px;
   border: 1px solid var(--rule-strong);
   background: radial-gradient(circle at 50% 42%, var(--paper-raised) 0%, var(--paper-stage) 100%);
